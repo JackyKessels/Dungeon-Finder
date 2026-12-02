@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using TMPro;
 using Unity.Services.Analytics;
@@ -339,6 +340,31 @@ public class GameManager : MonoBehaviour
         hero_2.heroPathManager.SelectStarterPath(heroSelectionObject_2.GetData()[1]);
     }
 
+    private void CreateTestTeam()
+    {
+        Debug.Log(teamManager.heroObjects.Count);
+        var hero1Index = teamManager.heroObjects.IndexOf(TestManager.Instance.TestHero1);
+        var hero2Index = teamManager.heroObjects.IndexOf(TestManager.Instance.TestHero2);
+        var hero3Index = teamManager.heroObjects.IndexOf(TestManager.Instance.TestHero3);
+
+        // Hero 1 stands in the middle
+        heroSelectionObject_1 = ObjectUtilities.CreateSimplePrefab(heroSelectionPrefab, heroSelectionContainer).GetComponent<HeroSelectionObject>();
+        heroSelectionObject_0 = ObjectUtilities.CreateSimplePrefab(heroSelectionPrefab, heroSelectionContainer).GetComponent<HeroSelectionObject>();
+        heroSelectionObject_2 = ObjectUtilities.CreateSimplePrefab(heroSelectionPrefab, heroSelectionContainer).GetComponent<HeroSelectionObject>();
+
+        heroSelectionObject_0.Setup(hero1Index);
+        heroSelectionObject_1.Setup(hero2Index);
+        heroSelectionObject_2.Setup(hero3Index);
+
+        Hero hero_0 = teamManager.CreateHero(heroSelectionObject_0.GetData()[0], 0);
+        Hero hero_1 = teamManager.CreateHero(heroSelectionObject_1.GetData()[0], 1);
+        Hero hero_2 = teamManager.CreateHero(heroSelectionObject_2.GetData()[0], 2);
+
+        hero_0.heroPathManager.SelectStarterPath(heroSelectionObject_0.GetData()[1]);
+        hero_1.heroPathManager.SelectStarterPath(heroSelectionObject_1.GetData()[1]);
+        hero_2.heroPathManager.SelectStarterPath(heroSelectionObject_2.GetData()[1]);
+    }
+
     private void CreateRandomTeam()
     {
         Hero hero_0 = teamManager.CreateHero(heroSelectionObject_0.GetData()[0], 0);
@@ -392,8 +418,7 @@ public class GameManager : MonoBehaviour
 
         heroManager.EnableUI(true);
 
-        SetupTeamSelection();
-        CreateTeam();     
+        CreateTestTeam();     
 
         townManager.SetupTown(campaignTown);
     }

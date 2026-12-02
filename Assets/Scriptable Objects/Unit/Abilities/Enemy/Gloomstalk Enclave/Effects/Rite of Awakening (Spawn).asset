@@ -25,6 +25,7 @@ MonoBehaviour:
   aura: 0
   unique: 0
   dispellable: 1
+  persistThroughPassiveUnlearn: 0
   removeEffects: []
   effectInteractions: []
   stackable: 0

@@ -150,46 +150,40 @@ public class Enemy : Unit
 
     public Active ChooseValidAbility()
     {
-        if (!isCharging)
+        var suppressions = effectManager.GetAbilitySuppressions();
+
+        if (isCharging)
         {
-            if (UseRandomAbilities())
+            Active active = chargedAbility[0];
+
+            if (AbilityUtilities.IsSuppressed(active, suppressions))
             {
-                var suppressions = effectManager.GetAbilitySuppressions();
-
-                List<Active> validAbilities = new List<Active>();
-
-                foreach (Active active in spellbook.abilityCollection)
-                {
-                    if (!active.IsOnCooldown() && !AbilityUtilities.IsSuppressed(active, suppressions))
-                    {
-                        validAbilities.Add(active);
-                    }
-                }
-
-                if (validAbilities.Count > 0)
-                {
-                    int selectRandomAbility = Random.Range(0, validAbilities.Count);
-
-                    return validAbilities[selectRandomAbility];
-                }
+                CancelChargedAbility(true);
             }
             else
             {
-                for (int i = 0; i < spellbook.abilityCollection.Count; i++)
-                {
-                    if (!spellbook.abilityCollection[i].IsOnCooldown() && MeetsCastCondition(spellbook.abilityCollection[i].activeAbility))
-                    {
-                        return spellbook.abilityCollection[i];
-                    }
-                }
+                return active;
             }
         }
-        else
+
+        List<Active> validAbilities = spellbook.abilityCollection
+            .Where(active =>
+                !active.IsOnCooldown() &&
+                MeetsCastCondition(active.activeAbility) &&
+                !AbilityUtilities.IsSuppressed(active, suppressions))
+            .ToList();
+
+        if (validAbilities.Count == 0)
         {
-            return chargedAbility[0];
+            return null;
         }
 
-        return null;
+        if (UseRandomAbilities())
+        {
+            return validAbilities[Random.Range(0, validAbilities.Count)];
+        }
+
+        return validAbilities[0];
     }
 
     public Active GetOffCooldownSwiftAbility()

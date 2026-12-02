@@ -17,6 +17,7 @@ MonoBehaviour:
   dungeonBackground: {fileID: 21300000, guid: 4f7fd62d191eb4244ab437e9d3478466, type: 3}
   battleBackground: {fileID: 21300000, guid: e035776a381b3d04494b640995ee3721, type: 3}
   backgroundSound: {fileID: 0}
+  backgroundParticleSystem: {fileID: 0}
   columns: 6
   rows: 3
   startingPoints: 2
@@ -29,10 +30,12 @@ MonoBehaviour:
   eliteCount: 0
   campfireCount: 0
   treasureCount: 0
-  mysteryCount: 0
+  mysteryCount: 1
   campfireBeforeBoss: 1
   wellRestedEffect: {fileID: 0}
   wellRestedChance: 0
+  floorEffectTarget: 0
+  floorEffect: {fileID: 0}
   itemPool: []
   trashEncounters:
   - enemyObjects:
@@ -57,4 +60,4 @@ MonoBehaviour:
     randomOrder: 1
     weight: 1
     conversation: {fileID: 0}
-  mysteryEvents: {fileID: 0}
+  mysteryEvents: {fileID: 11400000, guid: 8f547237b48a1904c964a5047e3d00d7, type: 2}

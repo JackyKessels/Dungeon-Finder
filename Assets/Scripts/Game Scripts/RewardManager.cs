@@ -39,6 +39,8 @@ public class RewardManager : MonoBehaviour
     private int nextHero;
 
     private Button activeButton;
+    private MysteryResult pendingMysteryResult;
+    private int pendingMysteryLevel;
 
     public GameObject confirmationButtons;
 
@@ -72,14 +74,78 @@ public class RewardManager : MonoBehaviour
     {
         int experience = GetTotalExperienceReward();
 
-        List<Currency> currencies = new List<Currency>();
-
-        currencies.Add(GetCurrencyReward(CurrencyType.Gold));
-        currencies.Add(GetCurrencyReward(CurrencyType.Spirit));
+        List<Currency> currencies = new()
+        {
+            GetCurrencyReward(CurrencyType.Gold),
+            GetCurrencyReward(CurrencyType.Spirit)
+        };
 
         List<ItemDrop> itemDrops = GetItemDrops();
 
-        BattleResultWindow.SendBattleResult(experience, currencies, itemDrops);
+        if (pendingMysteryResult != null)
+        {
+            foreach (MysteryAction action in pendingMysteryResult.actions)
+            {
+                if (action.type == MysteryActionType.Battle || action.timing != MysteryActionTiming.AfterVictory)
+                {
+                    continue;
+                }
+
+                if (action.condition != null &&  !action.condition.MeetCondition())
+                {
+                    continue;
+                }
+
+                switch (action.type)
+                {
+                    case MysteryActionType.Currency:
+                        if (action.currencyAmount > 0)
+                        {
+                            currencies.Add(new Currency(action.currencyType, action.currencyAmount));
+                        }
+                        else if (action.currencyAmount < 0)
+                        {
+                            GameManager.Instance.currencyHandler.DecreaseCurrency(new Currency(action.currencyType, -action.currencyAmount));
+                        }
+                        break;
+
+                    case MysteryActionType.Experience:
+                        if (action.experienceAmount > 0)
+                        {
+                            experience += action.experienceAmount;
+                        }
+                        break;
+
+                    case MysteryActionType.Item:
+                        if (action.itemObject == null)
+                        {
+                            break;
+                        }
+
+                        if (InventoryManager.Instance.HasItemInInventory(action.itemObject))
+                        {
+                            action.TriggerAction(new List<ConsequenceStructure>(), pendingMysteryLevel, null);
+                        }
+                        else
+                        {
+                            itemDrops.Add(new ItemDrop(action.itemObject, pendingMysteryLevel));
+                        }
+                        break;
+
+                    default:
+                        Debug.LogWarning($"Unsupported AfterVictory mystery action: {action.type}");
+                        break;
+                }
+            }
+
+            ClearPendingMysteryEvent();
+        }
+
+        BattleResultWindow.SendBattleResult(
+            experience,
+            currencies,
+            itemDrops
+        );
     }
 
     public List<ItemDrop> GetItemDrops()
@@ -370,6 +436,18 @@ public class RewardManager : MonoBehaviour
     public Hero CurrentHero()
     {
         return teamManager.heroes.Members[nextHero] as Hero;
+    }
+
+    public void SetPendingMysteryEvent(MysteryResult result, int level)
+    {
+        pendingMysteryResult = result;
+        pendingMysteryLevel = level;
+    }
+
+    public void ClearPendingMysteryEvent()
+    {
+        pendingMysteryResult = null;
+        pendingMysteryLevel = 0;
     }
 }
 

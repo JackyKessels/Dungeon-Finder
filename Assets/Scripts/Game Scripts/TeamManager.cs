@@ -112,7 +112,7 @@ public class TeamManager : MonoBehaviour
         return enemy;
     }
 
-    public void SpawnEnemy(EnemyObject enemyObject, int level, bool instant, List<ParticleSystem> specialEffects)
+    public void SpawnEnemy(EnemyObject enemyObject, int level, bool instant, List<ParticleSystem> specialEffects, bool activeOnSpawn = false)
     {
         int availablePosition = enemies.GetFirstEmptyPosition();
 
@@ -127,6 +127,7 @@ public class TeamManager : MonoBehaviour
         GameObject enemyGameObject = enemy.gameObject;
 
         enemies.InitializeUnit(enemyPositions, true, availablePosition);
+        enemy.hasTurn = activeOnSpawn;
 
         StartCoroutine(enemy.FadeInAndOut(true, true, 1f));
 

@@ -1,0 +1,219 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34f0c950dd9b1944884020e632343d94, type: 3}
+  m_Name: Twilight Temple [Mystery Events]
+  m_EditorClassIdentifier: 
+  events:
+  - eventWeight: 1
+    results:
+    - conditions: []
+      flavorText: A massive bell hangs above the temple hall. Without warning, it
+        rings thirteen times. The sound seems to resonate inside your bones.
+      actions:
+      - type: 4
+        timing: 0
+        condition:
+          type: 0
+          target: 0
+          itemObject: {fileID: 0}
+          consumeItem: 0
+        currencyAmount: 0
+        currencyType: 0
+        experienceAmount: 0
+        itemObject: {fileID: 0}
+        upgradeAmount: 0
+        sourceTargets: 0
+        abilitySource:
+          ignoreMultipliers: 0
+          cannotCrit: 0
+          cannotMiss: 0
+          ignorePassives: []
+          school: 0
+          attributeType: 0
+          baseValue: 0
+          levelBase: 0
+          scaling: 0
+          levelScaling: 0
+          reductionType: 0
+          abilityModifier:
+            hasModifier: 0
+            modification: 0
+            condition: 0
+            thresholdType: 0
+            conditionThreshold: 0
+            conditionChance: 0
+            increasedAttribute: 0
+            increaseValue: 0
+            casterBased: 0
+            attributeBase: 0
+            percentageIncrease: 0
+            bonusAbilitySource:
+              ignoreMultipliers: 0
+              cannotCrit: 0
+              cannotMiss: 0
+              ignorePassive: []
+              school: 0
+              attributeType: 0
+              baseValue: 0
+              levelBase: 0
+              scaling: 0
+              levelScaling: 0
+              reductionType: 0
+            effectOnTarget: 0
+            conditionalEffect: {fileID: 0}
+          drainModifier:
+            hasModifier: 0
+            fractionDrained: 0
+        effectTargets: 0
+        effect: {fileID: 11400000, guid: 566d45e4353999b44954f314f0f3eda4, type: 2}
+        encounter:
+          enemyObjects: []
+          randomOrder: 0
+          weight: 0
+          conversation: {fileID: 0}
+        teamSetup: 0
+  - eventWeight: 1
+    results:
+    - conditions: []
+      flavorText: An acolyte lies dead on the floor, clutching a peculiar scroll.
+        Before you can investigate further, a horrible screech echoes through the
+        chamber. Something is approaching...
+      actions:
+      - type: 6
+        timing: 0
+        condition:
+          type: 0
+          target: 0
+          itemObject: {fileID: 0}
+          consumeItem: 0
+        currencyAmount: 0
+        currencyType: 0
+        experienceAmount: 0
+        itemObject: {fileID: 11400000, guid: 25c3a5f31d8a1f24d81fb0212b7f4518, type: 2}
+        upgradeAmount: 0
+        sourceTargets: 0
+        abilitySource:
+          ignoreMultipliers: 0
+          cannotCrit: 0
+          cannotMiss: 0
+          ignorePassives: []
+          school: 0
+          attributeType: 0
+          baseValue: 0
+          levelBase: 0
+          scaling: 0
+          levelScaling: 0
+          reductionType: 0
+          abilityModifier:
+            hasModifier: 0
+            modification: 0
+            condition: 0
+            thresholdType: 0
+            conditionThreshold: 0
+            conditionChance: 0
+            increasedAttribute: 0
+            increaseValue: 0
+            casterBased: 0
+            attributeBase: 0
+            percentageIncrease: 0
+            bonusAbilitySource:
+              ignoreMultipliers: 0
+              cannotCrit: 0
+              cannotMiss: 0
+              ignorePassive: []
+              school: 0
+              attributeType: 0
+              baseValue: 0
+              levelBase: 0
+              scaling: 0
+              levelScaling: 0
+              reductionType: 0
+            effectOnTarget: 0
+            conditionalEffect: {fileID: 0}
+          drainModifier:
+            hasModifier: 0
+            fractionDrained: 0
+        effectTargets: 0
+        effect: {fileID: 0}
+        encounter:
+          enemyObjects:
+          - {fileID: 11400000, guid: 4a6199770fce6e44bba84c1c14b601c4, type: 2}
+          - {fileID: 11400000, guid: 4a6199770fce6e44bba84c1c14b601c4, type: 2}
+          - {fileID: 11400000, guid: 4a6199770fce6e44bba84c1c14b601c4, type: 2}
+          randomOrder: 0
+          weight: 0
+          conversation: {fileID: 0}
+        teamSetup: 0
+      - type: 2
+        timing: 1
+        condition:
+          type: 0
+          target: 0
+          itemObject: {fileID: 0}
+          consumeItem: 0
+        currencyAmount: 0
+        currencyType: 0
+        experienceAmount: 0
+        itemObject: {fileID: 11400000, guid: 6fa874fe9c5f0bf4c8dc70095f61a0b6, type: 2}
+        upgradeAmount: 0
+        sourceTargets: 0
+        abilitySource:
+          ignoreMultipliers: 0
+          cannotCrit: 0
+          cannotMiss: 0
+          ignorePassives: []
+          school: 0
+          attributeType: 0
+          baseValue: 0
+          levelBase: 0
+          scaling: 0
+          levelScaling: 0
+          reductionType: 0
+          abilityModifier:
+            hasModifier: 0
+            modification: 0
+            condition: 0
+            thresholdType: 0
+            conditionThreshold: 0
+            conditionChance: 0
+            increasedAttribute: 0
+            increaseValue: 0
+            casterBased: 0
+            attributeBase: 0
+            percentageIncrease: 0
+            bonusAbilitySource:
+              ignoreMultipliers: 0
+              cannotCrit: 0
+              cannotMiss: 0
+              ignorePassive: []
+              school: 0
+              attributeType: 0
+              baseValue: 0
+              levelBase: 0
+              scaling: 0
+              levelScaling: 0
+              reductionType: 0
+            effectOnTarget: 0
+            conditionalEffect: {fileID: 0}
+          drainModifier:
+            hasModifier: 0
+            fractionDrained: 0
+        effectTargets: 0
+        effect: {fileID: 0}
+        encounter:
+          enemyObjects:
+          - {fileID: 11400000, guid: eeb5d58fabe462743bad9180bf9536d0, type: 2}
+          - {fileID: 11400000, guid: eeb5d58fabe462743bad9180bf9536d0, type: 2}
+          randomOrder: 0
+          weight: 0
+          conversation: {fileID: 0}
+        teamSetup: 0

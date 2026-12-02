@@ -7,11 +7,12 @@ using UnityEngine.UI;
 
 public enum HeroClass
 {
-    None    = 0,
+    None = 0,
     Templar = 1,
     Invoker = 2,
-    Shaman  = 4,
-    Reaver  = 8,
+    Shaman = 4,
+    Reaver = 8,
+    Sentinel = 16
 }
 
 public class Hero : Unit

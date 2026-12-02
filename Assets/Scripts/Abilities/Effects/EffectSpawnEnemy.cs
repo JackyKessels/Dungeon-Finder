@@ -7,6 +7,7 @@ public class EffectSpawnEnemy : EffectObject
     [Header("Spawn Enemy")]
     public List<Encounter> encounters = new List<Encounter>();
     public bool killCaster = false;
+    public bool activeOnSpawn = false;
 
     protected override string ParseDescription(string s, TooltipObject tooltipInfo)
     {
@@ -31,7 +32,7 @@ public class EffectSpawnEnemy : EffectObject
         {
             var spawnLevel = GeneralUtilities.GetUnitLevel(caster);
 
-            TeamManager.Instance.SpawnEnemy(encounter.enemyObjects[i], spawnLevel, true, expirationSpecialEffects);
+            TeamManager.Instance.SpawnEnemy(encounter.enemyObjects[i], spawnLevel, true, expirationSpecialEffects, activeOnSpawn);
         }
     }
 }

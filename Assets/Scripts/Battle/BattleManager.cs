@@ -268,10 +268,12 @@ public class BattleManager : MonoBehaviour, IUserInterface
         }
         else if (state == BattleState.LOST)
         {
+            RewardManager.Instance.ClearPendingMysteryEvent();
             gameManager.BattleLost();
         }
         else if (state == BattleState.FLEE)
         {
+            RewardManager.Instance.ClearPendingMysteryEvent();
             gameManager.BattleFled();
         }
 

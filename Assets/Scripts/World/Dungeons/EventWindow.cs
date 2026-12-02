@@ -17,6 +17,9 @@ public class EventWindow : MonoBehaviour
     public Button continueButton;
 
     private List<ConsequenceStructure> consequenceStructures = new List<ConsequenceStructure>();
+    private MysteryResult currentResult;
+    private int currentLevel;
+    private Location currentLocation;
 
     public void Update()
     {
@@ -33,7 +36,12 @@ public class EventWindow : MonoBehaviour
 
         consequenceStructures = new List<ConsequenceStructure>();
 
-        MysteryResult mysteryResult = mysteryEvent.TriggerEvent(consequenceStructures, level, sourceLocation);
+        currentLevel = level;
+        currentLocation = sourceLocation;
+
+        currentResult = mysteryEvent.TriggerEvent(consequenceStructures, level, sourceLocation);
+
+        MysteryResult mysteryResult = currentResult;
         if (mysteryResult != null)
         {
             if (consequenceStructures.Count > 0)
@@ -82,6 +90,22 @@ public class EventWindow : MonoBehaviour
 
     public void ContinueButton()
     {
+        if (currentResult != null)
+        {
+            MysteryAction battleAction = currentResult.actions.Find(a => a.type == MysteryActionType.Battle);
+
+            if (battleAction != null)
+            {
+                RewardManager.Instance.SetPendingMysteryEvent(currentResult, currentLevel);
+
+                Destroy(gameObject);
+
+                battleAction.TriggerAction(new List<ConsequenceStructure>(), currentLevel, currentLocation);
+
+                return;
+            }
+        }
+
         Destroy(gameObject);
     }
 }

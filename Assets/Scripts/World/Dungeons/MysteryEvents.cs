@@ -29,19 +29,33 @@ public class MysteryEvent
 
     public List<MysteryResult> results;
 
-    public MysteryResult TriggerEvent(List<ConsequenceStructure> consequenceStructures, int level, Location sourceLocation)
+    public MysteryResult TriggerEvent(List<ConsequenceStructure> consequences, int level, Location sourceLocation)
     {
-        foreach (MysteryResult mysteryResult in results)
+        foreach (MysteryResult result in results)
         {
-            if (mysteryResult.MeetAllConditions())
+            if (!result.MeetAllConditions())
             {
-                foreach (MysteryAction mysteryAction in mysteryResult.actions)
+                continue;
+            }
+
+            bool hasBattle = result.actions.Exists(a => a.type == MysteryActionType.Battle);
+
+            foreach (MysteryAction action in result.actions)
+            {
+                if (action.type == MysteryActionType.Battle)
                 {
-                    mysteryAction.TriggerAction(consequenceStructures, level, sourceLocation);
+                    continue;
                 }
 
-                return mysteryResult;
+                if (hasBattle && action.timing == MysteryActionTiming.AfterVictory)
+                {
+                    continue;
+                }
+
+                action.TriggerAction(consequences, level, sourceLocation);
             }
+
+            return result;
         }
 
         return null;
@@ -129,6 +143,12 @@ public enum MysteryActionType
     Battle
 }
 
+public enum MysteryActionTiming
+{
+    BeforeBattle,
+    AfterVictory
+}
+
 public enum MysteryActionTarget
 {
     Team,
@@ -146,6 +166,7 @@ public enum EncounterTeamSetup
 public class MysteryAction
 {
     public MysteryActionType type;
+    public MysteryActionTiming timing = MysteryActionTiming.BeforeBattle;
 
     public MysteryEventCondition condition;
 

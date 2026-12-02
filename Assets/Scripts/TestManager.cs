@@ -3,8 +3,25 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class TEST : MonoBehaviour
+public class TestManager : MonoBehaviour
 {
+    #region Singleton
+    public static TestManager Instance { get; private set; }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Debug.Log("Instance already exists.");
+            Destroy(gameObject);
+        }
+        else
+        {
+            Instance = this;
+        }
+    }
+    #endregion
+
     private GameManager gameManager;
 
     public GameObject window;
@@ -15,6 +32,10 @@ public class TEST : MonoBehaviour
 
     public EnemyObject testEnemy;
 
+    public HeroObject TestHero1;
+    public HeroObject TestHero2;
+    public HeroObject TestHero3;
+
     [Header("[ Abilities ]")]
     public GameObject testPathPrefab;
     public GameObject testPathContainer;
@@ -23,11 +44,13 @@ public class TEST : MonoBehaviour
     public Button hero_1_button;
     public Button hero_2_button;
     public Button hero_3_button;
+    public Button hero_4_button;
 
     public HeroObject hero_0;
     public HeroObject hero_1;
     public HeroObject hero_2;
     public HeroObject hero_3;
+    public HeroObject hero_4;
 
     public HeroObject currentHero = null;
 
@@ -39,6 +62,7 @@ public class TEST : MonoBehaviour
         hero_1_button.onClick.AddListener(delegate { OpenAbilityWindow(hero_1); });
         hero_2_button.onClick.AddListener(delegate { OpenAbilityWindow(hero_2); });
         hero_3_button.onClick.AddListener(delegate { OpenAbilityWindow(hero_3); });
+        hero_4_button.onClick.AddListener(delegate { OpenAbilityWindow(hero_4); });
     }
 
     public void AddCurrency()

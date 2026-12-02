@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eb12a167fa788a2449b205b03c31a880, type: 3}
-  m_Name: Ethereal Shroud (Use)
+  m_Name: Branwaen's Ethereal Limb (Use)
   m_EditorClassIdentifier: 
   id: -1
   name: Ethereal Shroud
