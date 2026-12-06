@@ -80,24 +80,30 @@ public class AbilitySource
         drainModifier = null;
     }
 
-    // Gets the right value based on the current interface
-    public int GetCorrectAttribute(TooltipObject tooltipInfo)
+    public Unit GetTooltipCaster(TooltipObject tooltipInfo)
     {
-        Unit unit;
+        if (tooltipInfo.effect != null && 
+            tooltipInfo.effect.effectObject != null && 
+            tooltipInfo.effect.effectObject.description == "<passive>")
+        {
+            return tooltipInfo.effect.caster;
+        }
 
-        if (tooltipInfo.effect != null && tooltipInfo.effect.effectObject != null && tooltipInfo.effect.effectObject.description == "<passive>")
-            unit = tooltipInfo.effect.caster;
-        else
-            unit = GeneralUtilities.GetCorrectUnit(tooltipInfo);
-
-        return unit.statsManager.GetAttributeValue(attributeType);
+        return GeneralUtilities.GetCorrectUnit(tooltipInfo);
     }
 
-    public string GetTooltipValue(TooltipObject tooltipInfo)
+    public int GetCorrectAttribute(TooltipObject tooltipInfo)
     {
+        return GetTooltipCaster(tooltipInfo).statsManager.GetAttributeValue(attributeType);
+    }
+
+    public string GetTooltipValue(TooltipObject tooltipInfo, AbilitySourceValues? effectiveValues = null)
+    {
+        var effective = effectiveValues ?? new AbilitySourceValues(attributeType, scaling, levelScaling);
+
         int totalBase = baseValue + levelBase * Mathf.Max(tooltipInfo.GetAbilityLevel() - 1, 0);
 
-        float totalScaling = scaling + levelScaling * Mathf.Max(tooltipInfo.GetAbilityLevel() - 1, 0);
+        float totalScaling = effective.scaling + effective.levelScaling * Mathf.Max(tooltipInfo.GetAbilityLevel() - 1, 0);
 
         totalBase = Mathf.RoundToInt(totalBase * tooltipInfo.effectiveness);
         totalScaling = totalScaling * tooltipInfo.effectiveness;
@@ -122,21 +128,27 @@ public class AbilitySource
 
     // Calculates the value of the source using ability info from the TooltipIcon
     // Used for ability tooltips
-    public int CalculateValue(TooltipObject tooltipInfo)
+    public int CalculateValue(TooltipObject tooltipInfo, AbilitySourceValues? effectiveValues = null)
     {
+        var effective = effectiveValues ?? new AbilitySourceValues(attributeType, scaling, levelScaling);
+
         int totalBase = baseValue + levelBase * (tooltipInfo.GetAbilityLevel() - 1);
 
-        float totalScaling = scaling + levelScaling * (tooltipInfo.GetAbilityLevel() - 1);
+        float totalScaling = effective.scaling + effective.levelScaling * (tooltipInfo.GetAbilityLevel() - 1);
 
-        int totalAttribute = GetCorrectAttribute(tooltipInfo);
+        int totalAttribute = GetTooltipCaster(tooltipInfo).statsManager.GetAttributeValue(effective.attributeType);
 
         float totalValue = totalBase + totalScaling * totalAttribute;
 
         if (!ignoreMultipliers)
+        {
             totalValue = AddSchoolMultiplier(totalValue, school, GeneralUtilities.GetCorrectUnit(tooltipInfo));
+        }
 
         if (totalValue <= 0)
+        {
             totalValue = 0;
+        }
 
         totalValue = totalValue * tooltipInfo.effectiveness;
 
@@ -145,37 +157,45 @@ public class AbilitySource
 
     // Calculates the value of the source using the caster and level
     // Used for damage calculations
-    public float CalculateValue(Unit caster, int level, float modifier, float abilityMultiplier)
+    public float CalculateValue(Unit caster, int level, float modifier, float abilityMultiplier, AbilityObject ability = null, AbilitySourceTarget sourceTarget = AbilitySourceTarget.Any)
     {
+        var effective = GetEffectiveValues(caster, ability, sourceTarget);
+
         int totalBase = baseValue + levelBase * (level - 1);
 
-        float totalScaling = scaling + levelScaling * (level - 1);
+        float totalScaling = effective.scaling + effective.levelScaling * (level - 1);
 
-        int totalAttribute = caster.statsManager.GetAttributeValue(attributeType);
+        int totalAttribute = caster.statsManager.GetAttributeValue(effective.attributeType);
 
         float totalValue = totalBase + totalScaling * totalAttribute * modifier;
 
         // There is no base or scaling, so should not be shown
         if (totalBase + totalScaling == 0)
+        {
             return -1;
+        }
 
         if (!ignoreMultipliers)
+        {
             totalValue = AddSchoolMultiplier(totalValue, school, caster);
+        }
 
         totalValue *= abilityMultiplier;
 
         if (totalValue <= 0)
+        {
             totalValue = 0;
+        }
 
         return totalValue;
     }
 
     // Does all the functionality
-    public void TriggerSource(ITriggerSource triggerSource, AbilityObject sourceAbility, int level, bool isPassive, bool isEffect, Unit caster, Unit target, float adjacentModifier, bool isUnitTrigger, float abilityMultiplier, AbilityType abilityType)
+    public void TriggerSource(ITriggerSource triggerSource, AbilityObject sourceAbility, int level, bool isPassive, bool isEffect, Unit caster, Unit target, float adjacentModifier, bool isUnitTrigger, float abilityMultiplier, AbilityType abilityType, AbilitySourceTarget sourceTarget = AbilitySourceTarget.Any)
     {
         Color color = GeneralUtilities.ConvertString2Color(ColorDatabase.SchoolColor(school));
 
-        float value = CalculateValue(caster, level, adjacentModifier, abilityMultiplier);
+        float value = CalculateValue(caster, level, adjacentModifier, abilityMultiplier, sourceTarget == AbilitySourceTarget.Any ? null : sourceAbility, sourceTarget);
 
         AbilityValue abilityValue = new AbilityValue(triggerSource, sourceAbility, level, isPassive, isEffect, value, school, abilityType, cannotCrit, cannotMiss, caster, target, color, isUnitTrigger, ignorePassives);
 
@@ -232,6 +252,30 @@ public class AbilitySource
 
             drainModifier.TriggerModifier(abilityValue);
         }
+    }
+
+    public AbilitySourceValues GetEffectiveValues(Unit caster, AbilityObject ability = null, AbilitySourceTarget sourceTarget = AbilitySourceTarget.Any)
+    {
+        var values = new AbilitySourceValues(
+            attributeType,
+            scaling,
+            levelScaling
+        );
+
+        if (caster == null || ability == null)
+        {
+            return values;
+        }
+
+        var sourceOverride = caster.spellbook.GetAbilitySourceOverride(ability, this, sourceTarget);
+        if (sourceOverride != null)
+        {
+            values.attributeType = sourceOverride.replacementAttribute;
+            values.scaling = sourceOverride.replacementScaling;
+            values.levelScaling = sourceOverride.replacementLevelScaling;
+        }
+
+        return values;
     }
 
     public static float AddSchoolMultiplier(float value, AbilitySchool school, Unit caster)

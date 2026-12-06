@@ -47,5 +47,5 @@ MonoBehaviour:
   critMultiplier: 0
   sacrificialMultiplier: 0
   passives:
-  - {fileID: 11400000, guid: 8d9dd215c3e1653469b16aabed96eb7c, type: 2}
+  - {fileID: 11400000, guid: 585684722e0d75644aecf7102464c2af, type: 2}
   useAbility: {fileID: 0}

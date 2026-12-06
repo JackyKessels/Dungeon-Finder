@@ -16,20 +16,23 @@ public abstract class PassiveAbility : AbilityObject
     {
         string temp = base.GetCompleteTooltip(tooltipInfo);
 
-        var color = isPositive ? ColorDatabase.Positive : ColorDatabase.Negative;
-
-        temp += $"<color={color}>\nPassive Effect: </color>{ParseDescription(description, tooltipInfo)}";
+        temp += GetPassiveDescription(tooltipInfo);
 
         return temp;
+    }
+
+    protected virtual string GetPassiveDescription(TooltipObject tooltipInfo)
+    {
+        var color = isPositive ? ColorDatabase.Positive : ColorDatabase.Negative;
+
+        return $"<color={color}>\nPassive Effect: </color>{ParseDescription(description, tooltipInfo)}";
     }
 
     public string GetEquipmentDescription(TooltipObject tooltipInfo)
     {
         string temp = DescriptionExcludeLevel();
 
-        var color = isPositive ? ColorDatabase.Positive : ColorDatabase.Negative;
-
-        temp += $"<color={color}>\nPassive Effect: </color>{ParseDescription(description, tooltipInfo)}";
+        temp += GetPassiveDescription(tooltipInfo);
 
         return temp;
     }

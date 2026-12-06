@@ -363,6 +363,17 @@ public class Spellbook
         return total;
     }
 
+    public IEnumerable<Passive> GetEffectivePassives()
+    {
+        foreach (Passive passive in passives)
+        {
+            foreach (Passive effective in passive.GetEffectivePassives())
+            {
+                yield return effective;
+            }
+        }
+    }
+
     public Active FindItemAbility(ActiveAbility activeAbility)
     {
         Active foundAbility = null;
@@ -440,11 +451,19 @@ public class Spellbook
 
         if (abilityObject is PassiveAbility passiveAbility)
         {
-            for (int i = 0; i < passives.Count; i++)
+            foreach (Passive passive in passives)
             {
-                if (passives[i].passiveAbility == passiveAbility)
+                if (passive.passiveAbility == passiveAbility)
                 {
-                    return passives[i].level;
+                    return passive.level;
+                }
+            }
+
+            foreach (Passive passive in GetEffectivePassives())
+            {
+                if (passive.passiveAbility == passiveAbility)
+                {
+                    return passive.level;
                 }
             }
         }
@@ -533,6 +552,27 @@ public class Spellbook
 
             LearnAbility(new Active(active, abilityLevels[i]));
         }
+    }
+
+    public AbilitySourceOverride GetAbilitySourceOverride(AbilityObject ability, AbilitySource source, AbilitySourceTarget sourceTarget)
+    {
+        foreach (Passive passive in GetEffectivePassives())
+        {
+            if (passive.passiveAbility is not PassiveAbilitySourceModifier modifier)
+            {
+                continue;
+            }
+
+            foreach (AbilitySourceOverride modification in modifier.modifications)
+            {
+                if (modification.IsValidSource(ability, source, sourceTarget))
+                {
+                    return modification;
+                }
+            }
+        }
+
+        return null;
     }
 
     public List<int> ConvertCollectionToLevels()

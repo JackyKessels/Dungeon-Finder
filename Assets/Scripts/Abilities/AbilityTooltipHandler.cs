@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using UnityEditor.Playables;
 using UnityEngine;
 
 public static class AbilityTooltipHandler
@@ -38,13 +39,13 @@ public static class AbilityTooltipHandler
             return "";
     }
 
-    public static string ParseAllAbilitySourceTooltips(string s, TooltipObject tooltipInfo, List<AbilitySource> abilitySources, string prefix)
+    public static string ParseAllAbilitySourceTooltips(string s, TooltipObject tooltipInfo, List<AbilitySource> abilitySources, string prefix, AbilityObject ability = null, AbilitySourceTarget sourceTarget = AbilitySourceTarget.Any)
     {
         string temp = s;
 
         for (int i = 0; i < abilitySources.Count; i++)
         {
-            temp = DetermineAbilityValue(temp, $"<{prefix}{i + 1}>", abilitySources[i], tooltipInfo);
+            temp = DetermineAbilityValue(temp, $"<{prefix}{i + 1}>", abilitySources[i], tooltipInfo, ability, sourceTarget);
             temp = DetermineAbilityModifierBaseline(temp, $"<{prefix}{i + 1}modV>", abilitySources[i].abilityModifier);
             temp = DetermineAbilityModifierAttribute(temp, $"<{prefix}{i + 1}modP>", abilitySources[i].abilityModifier);
             temp = DetermineAbilityValue(temp, $"<{prefix}{i + 1}modB>", abilitySources[i].abilityModifier.bonusAbilitySource.GetAbilitySource(), tooltipInfo);
@@ -616,46 +617,43 @@ public static class AbilityTooltipHandler
         return temp;
     }
 
-    public static string DetermineAbilityValue(string temp, string check, AbilitySource source, TooltipObject tooltipInfo)
+    public static string DetermineAbilityValue(string temp, string check, AbilitySource source, TooltipObject tooltipInfo, AbilityObject ability = null, AbilitySourceTarget sourceTarget = AbilitySourceTarget.Any)
     {
-        if (source == null)
-            return temp;
-
-        if (temp.Contains(check))
+        if (source == null || !temp.Contains(check))
         {
-            if (tooltipInfo.state == CurrentState.Values)
-            {
-                if (!source.HasAttributeScaling())
-                {
-                    temp = temp.Replace(check, "<color=" + ColorDatabase.NonScalingColor + ">{0}</color>");
-
-                    return string.Format(temp, source.GetTooltipValue(tooltipInfo));
-                }
-                else
-                {
-                    temp = temp.Replace(check, "<color=" + ColorDatabase.AttributeColor(source.attributeType) + ">({0} {1})</color>");
-
-                    return string.Format(temp, source.GetTooltipValue(tooltipInfo), GeneralUtilities.GetCorrectAttributeName(source.attributeType));
-                }
-            }
-            else
-            {
-                if (!source.HasAttributeScaling())
-                {
-                    temp = temp.Replace(check, "<color=" + ColorDatabase.NonScalingColor + ">{0}</color>");
-
-                    return string.Format(temp, source.CalculateValue(tooltipInfo));
-                }
-                else
-                {
-                    temp = temp.Replace(check, "<color=" + ColorDatabase.AttributeColor(source.attributeType) + ">{0}</color>");
-
-                    return string.Format(temp, source.CalculateValue(tooltipInfo));
-                }
-            }
+            return temp;
         }
 
-        return temp;
+        Unit caster = ability != null
+            ? source.GetTooltipCaster(tooltipInfo)
+            : null;
+
+        var effective = source.GetEffectiveValues(caster, ability, sourceTarget);
+
+        bool hasScaling = effective.scaling != 0 || effective.levelScaling != 0;
+
+        string color = hasScaling
+            ? ColorDatabase.AttributeColor(effective.attributeType)
+            : ColorDatabase.NonScalingColor;
+
+        string value;
+
+        if (tooltipInfo.state == CurrentState.Values)
+        {
+            value = source.GetTooltipValue(tooltipInfo, effective);
+
+            if (hasScaling)
+            {
+                string attributeName = GeneralUtilities.GetCorrectAttributeName(effective.attributeType);
+                value = $"({value} {attributeName})";
+            }
+        }
+        else
+        {
+            value = source.CalculateValue(tooltipInfo, effective).ToString();
+        }
+
+        return temp.Replace(check, $"<color={color}>{value}</color>");
     }
 
     public static string DetermineAbilityModifierBaseline(string temp, string check, AbilityModifier modifier)

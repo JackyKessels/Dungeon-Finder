@@ -165,7 +165,19 @@ public abstract class ActiveAbility : AbilityObject
             // Trigger the ability's hostile sources to do damage/heal
             foreach (AbilitySource source in enemyAbilitySources)
             {
-                source.TriggerSource(this, this, level, false, false, caster, target, adjacentModifier, true, abilityMultiplier, abilityType);
+                source.TriggerSource(
+                    this,
+                    this,
+                    level,
+                    false,
+                    false,
+                    caster,
+                    target,
+                    adjacentModifier,
+                    true,
+                    abilityMultiplier,
+                    abilityType,
+                    AbilitySourceTarget.Enemy);
             }
         }
         else
@@ -173,7 +185,19 @@ public abstract class ActiveAbility : AbilityObject
             // Trigger the ability's friendly sources to do damage/heal
             foreach (AbilitySource source in allyAbilitySources)
             {
-                source.TriggerSource(this, this, level, false, false, caster, target, adjacentModifier, true, abilityMultiplier, abilityType);
+                source.TriggerSource(
+                    this,
+                    this,
+                    level,
+                    false,
+                    false,
+                    caster,
+                    target,
+                    adjacentModifier,
+                    true,
+                    abilityMultiplier,
+                    abilityType,
+                    AbilitySourceTarget.Ally);
             }
         }
 
@@ -201,12 +225,9 @@ public abstract class ActiveAbility : AbilityObject
         string temp = s;
 
         temp = AbilityTooltipHandler.ParseName(temp, "<name>", this);
-
         temp = AbilityTooltipHandler.ParseAbilityType(temp);
-
-        temp = AbilityTooltipHandler.ParseAllAbilitySourceTooltips(temp, tooltipInfo, allyAbilitySources, "a");
-
-        temp = AbilityTooltipHandler.ParseAllAbilitySourceTooltips(temp, tooltipInfo, enemyAbilitySources, "e");
+        temp = AbilityTooltipHandler.ParseAllAbilitySourceTooltips(temp, tooltipInfo, allyAbilitySources, "a", this, AbilitySourceTarget.Ally);
+        temp = AbilityTooltipHandler.ParseAllAbilitySourceTooltips(temp, tooltipInfo, enemyAbilitySources, "e", this, AbilitySourceTarget.Enemy);
 
         if (this is TargetAbility t)
         {
@@ -221,9 +242,7 @@ public abstract class ActiveAbility : AbilityObject
         }
 
         temp = AbilityTooltipHandler.ParseAllEffectTooltips(temp, tooltipInfo, selfEffects, targetEffects);
-
         temp = AbilityTooltipHandler.ColorAllSchools(temp);
-
         temp = AbilityTooltipHandler.ColorAllAttributes(temp);
 
         if (resetType != ResetType.None)

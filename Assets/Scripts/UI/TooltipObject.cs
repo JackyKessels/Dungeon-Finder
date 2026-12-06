@@ -56,7 +56,7 @@ public class TooltipObject : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         currency = tooltipObject.currency;
         state = tooltipObject.state;
         experience = tooltipObject.experience;
-
+        source = tooltipObject.source;
         effectiveness = tooltipObject.effectiveness;
     }
 

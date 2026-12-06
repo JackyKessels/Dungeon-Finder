@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a81bd1962d14c98459f1a76d065df601, type: 3}
+  m_Name: POWER DIVINE LIGHT
+  m_EditorClassIdentifier: 
+  id: -1
+  name: power divine light
+  quality: 0
+  abilityType: 3
+  description: <1ability> now deals <1scaling> <H> damage instead of scaling with
+    <1originalattribute>.
+  icon: {fileID: 21300000, guid: 6a06baff07d57d34891248f54e0ac953, type: 3}
+  casterSpecialEffects: []
+  targetSpecialEffects: []
+  missile: {fileID: 0}
+  hasLevels: 0
+  sellable: 0
+  replacesAbility: {fileID: 0}
+  isPositive: 1
+  modifications:
+  - affectedAbility: 2
+    abilityType: 0
+    specificAbilities:
+    - {fileID: 11400000, guid: bbfb46e3eb7233a4f8ef038884099383, type: 2}
+    target: 2
+    targetSchool: 6
+    targetAttribute: 2
+    replacementAttribute: 1
+    replacementScaling: 1.5
+    replacementLevelScaling: 0.3
